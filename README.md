@@ -26,7 +26,7 @@ Abra `http://localhost:8000` no **Chrome ou Edge atualizado** (WebGPU é obrigat
 
 ## Deploy grátis
 
-- **GitHub Pages**: push destes arquivos na branch `main` → Settings → Pages → deploy da raiz. Pronto, o app fica online pra qualquer pessoa.
+- **GitHub Pages**: o repo já inclui o workflow `.github/workflows/deploy-pages.yml`. Basta ativar em **Settings → Pages → Source: GitHub Actions** e cada push na `main` publica o site automaticamente em `https://<usuario>.github.io/<repo>/`.
 - Também funciona em Netlify / Vercel / Cloudflare Pages sem configuração (site estático puro).
 
 ## Conectores opcionais (outras IAs)
