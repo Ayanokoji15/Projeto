@@ -159,13 +159,14 @@ async function runSwarm() {
   state.controller = new AbortController();
   els.run.disabled = true;
   els.stop.classList.remove("hidden");
+  els.timeline.innerHTML = "";
   els.statRounds.textContent = "Rodadas: 0";
   els.statTokens.textContent = "Tokens: 0";
   els.statNota.classList.add("hidden");
 
   let provider = state.provider;
   if (usingConnector) {
-    provider = new OpenAICompatProvider(cfg2);
+    provider = new OpenAICompatProvider(cfg);
     addEntry(
       { name: "Conector", color: "#38bdf8", emoji: "🔌" },
       "usando IA externa em vez do modelo local"
