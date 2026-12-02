@@ -5,11 +5,14 @@ Vibe coding **100% grátis e 100% web**: um swarm de agentes de IA (Arquiteto �
 ## Como funciona
 
 - O modelo de linguagem é baixado **uma única vez** e fica em cache no navegador (WebLLM + WebGPU). Depois disso, funciona até offline.
-- O **Swarm** orquestra 3 agentes que passam o bastão:
+- O **Swarm** orquestra 6 agentes que passam o bastão:
   1. **Arquiteto** — transforma sua ideia em plano.
   2. **Dev** — escreve o código completo.
   3. **Revisor** — critica; se não aprovar, manda o Dev corrigir (até 2 rodadas).
-- O código final aparece num painel próprio, com botões de copiar e baixar.
+  4. **Designer** — avalia UI, layout, cores e textos; pede melhorias ao Dev quando precisa.
+  5. **Tester** — monta testes, verifica os requisitos e aprova ou reprova.
+  6. **Juiz** — dá o veredito final com nota de 0 a 10.
+- O código final aparece num painel próprio, com botões de copiar e baixar, e a nota do Juiz fica visível na timeline.
 
 ## Rodando localmente
 
@@ -52,6 +55,6 @@ vibeswarm/
 ├── styles.css        # tema escuro
 └── js/
     ├── providers.js  # WebLLM (navegador) + conector OpenAI-compat (SSE streaming)
-    ├── swarm.js      # orquestrador de agentes com handoff e loop de revisão
+    ├── swarm.js      # orquestrador: 6 agentes com handoff, loop de revisão e veredito
     └── app.js        # UI, timeline de eventos e código final
 ```

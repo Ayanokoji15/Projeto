@@ -17,6 +17,7 @@ const els = {
   timeline: $("timeline"),
   statRounds: $("stat-rounds"),
   statTokens: $("stat-tokens"),
+  statNota: $("stat-nota"),
   codeOutput: $("code-output"),
   codeEmpty: $("code-empty"),
   copy: $("btn-copy"),
@@ -135,6 +136,7 @@ async function runSwarm() {
   els.timeline.innerHTML = "";
   els.statRounds.textContent = "Rodadas: 0";
   els.statTokens.textContent = "Tokens: 0";
+  els.statNota.classList.add("hidden");
 
   const cfg = loadConfig();
   let provider = state.provider;
@@ -172,6 +174,11 @@ async function runSwarm() {
         body.textContent = `❌ ${event.error.message}`;
       } else if (event.type === "swarm-end") {
         setFinalCode(event.code);
+        const nota = (event.verdict || "").match(/NOTA:\s*(\d+([.,]\d+)?)\s*\/?\s*10/i);
+        if (nota) {
+          els.statNota.textContent = `Nota: ${nota[1].replace(",", ".")}/10`;
+          els.statNota.classList.remove("hidden");
+        }
       }
     }, { signal: state.controller.signal, maxRounds: 2 });
   } catch (err) {

@@ -11,7 +11,7 @@ export const DEFAULT_AGENTS = [
     name: "Dev",
     color: "#22c55e",
     system:
-      "Você é o Dev do time. Receba o plano do Arquiteto (e feedback do Revisor, se houver) e escreva o código completo e funcional. Sempre devolva o código dentro de um bloco markdown (```linguagem ... ```) precedido de uma frase curtíssima explicando a abordagem. Código completo, sem trechos com '...'.",
+      "Você é o Dev do time. Receba o plano do Arquiteto e feedbacks do Revisor/Designer e escreva o código completo e funcional. Sempre devolva o código dentro de um bloco markdown (```linguagem ... ```) precedido de uma frase curtíssima explicando a abordagem. Código completo, sem trechos com '...'.",
   },
   {
     id: "revisor",
@@ -19,6 +19,27 @@ export const DEFAULT_AGENTS = [
     color: "#f59e0b",
     system:
       "Você é o Revisor do time. Analise o código do Dev procurando bugs, requisitos não atendidos e problemas graves. Responda em português, curto. Se estiver bom o suficiente, comece a resposta exatamente com APROVADO. Se tiver problemas, liste no máximo 3 correções essenciais.",
+  },
+  {
+    id: "designer",
+    name: "Designer",
+    color: "#ec4899",
+    system:
+      "Você é o Designer de UI/UX e texto do time. Avalie a interface, o layout, as cores, os textos e a clareza das mensagens do código entregue. Pense na experiência de quem vai usar. Responda em português, curto. Se a experiência já estiver boa, comece com APROVADO. Se não, liste no máximo 3 melhorias essenciais de UI, texto ou usabilidade.",
+  },
+  {
+    id: "tester",
+    name: "Tester",
+    color: "#38bdf8",
+    system:
+      "Você é o Tester do time. Verifique se o código atende a ideia original do usuário e ao plano do Arquiteto. Monte uma lista curta de testes (3 a 5 itens) com o que deveria acontecer, e marque cada um como OK ou PROBLEMA com base no código apresentado. Responda em português. Termine com uma linha exatamente assim: VEREDITO DOS TESTES: APROVADO ou VEREDITO DOS TESTES: REPROVADO.",
+  },
+  {
+    id: "juiz",
+    name: "Juiz",
+    color: "#ef4444",
+    system:
+      "Você é o Juiz final do time. Considere a ideia do usuário, o plano, o código final e o relatório do Tester, e dê o veredito do projeto. Responda em português, em no máximo 4 frases: pontos fortes, pontos fracos e o que faria a seguir. Termine com uma linha exatamente assim: NOTA: X/10.",
   },
 ];
 
@@ -57,14 +78,10 @@ export class Swarm {
   }
 
   async run(task, onEvent, { maxRounds = 2, signal } = {}) {
-    const arquiteto = this.findAgent("arquiteto");
-    const dev = this.findAgent("dev");
-    const revisor = this.findAgent("revisor");
-
     onEvent({ type: "swarm-start", task });
 
     const plan = await this.askAgent(
-      arquiteto.id,
+      "arquiteto",
       [{ role: "user", content: `Ideia do usuário:\n\n${task}` }],
       onEvent,
       signal
@@ -83,14 +100,14 @@ export class Swarm {
       if (feedback) {
         devMessages.push({
           role: "user",
-          content: `O Revisor pediu estas correções na sua versão anterior:\n\n${feedback}\n\nReescreva o código completo corrigindo tudo.`,
+          content: `A equipe pediu estas correções na sua versão anterior:\n\n${feedback}\n\nReescreva o código completo corrigindo tudo.`,
         });
       }
 
-      code = await this.askAgent(dev.id, devMessages, onEvent, signal);
+      code = await this.askAgent("dev", devMessages, onEvent, signal);
 
       review = await this.askAgent(
-        revisor.id,
+        "revisor",
         [
           {
             role: "user",
@@ -107,8 +124,58 @@ export class Swarm {
       feedback = review;
     }
 
+    const design = await this.askAgent(
+      "designer",
+      [
+        {
+          role: "user",
+          content: `Ideia do usuário:\n\n${task}\n\nCódigo final do Dev:\n\n\`\`\`\n${this.extractCode(code)}\n\`\`\``,
+        },
+      ],
+      onEvent,
+      signal
+    );
+
+    if (!/^APROVADO/i.test(design.trim())) {
+      code = await this.askAgent(
+        "dev",
+        [
+          {
+            role: "user",
+            content: `Ideia do usuário:\n\n${task}\n\nPlano do Arquiteto:\n\n${plan}\n\nSeu código atual:\n\n\`\`\`\n${this.extractCode(code)}\n\`\`\`\n\nO Designer pediu estas melhorias de UI e texto:\n\n${design}\n\nReescreva o código completo aplicando as melhorias.`,
+          },
+        ],
+        onEvent,
+        signal
+      );
+    }
+
+    const tests = await this.askAgent(
+      "tester",
+      [
+        {
+          role: "user",
+          content: `Ideia do usuário:\n\n${task}\n\nPlano do Arquiteto:\n\n${plan}\n\nCódigo final:\n\n\`\`\`\n${this.extractCode(code)}\n\`\`\``,
+        },
+      ],
+      onEvent,
+      signal
+    );
+
+    const verdict = await this.askAgent(
+      "juiz",
+      [
+        {
+          role: "user",
+          content: `Ideia do usuário:\n\n${task}\n\nRelatório do Tester:\n\n${tests}\n\nCódigo final:\n\n\`\`\`\n${this.extractCode(code)}\n\`\`\``,
+        },
+      ],
+      onEvent,
+      signal
+    );
+
     const finalCode = this.extractCode(code);
-    onEvent({ type: "swarm-end", code: finalCode });
-    return { plan, code: finalCode, review };
+    onEvent({ type: "swarm-end", code: finalCode, design, tests, verdict });
+    return { plan, code: finalCode, design, tests, verdict };
   }
 }
