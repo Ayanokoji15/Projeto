@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeSwarm — Swarm de agentes IA no navegador</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🐝</span>
+      <div>
+        <h1>VibeSwarm</h1>
+        <p>Swarm de agentes IA rodando 100% no seu navegador — sem API, sem instalar nada</p>
+      </div>
+    </div>
+    <button id="btn-settings" class="btn ghost" type="button">⚙️ Conectores</button>
+  </header>
+
+  <main class="layout">
+    <aside class="panel setup">
+      <section class="card">
+        <h2>1. Motor de IA</h2>
+        <label class="field">
+          <span>Modelo (baixa uma vez e fica em cache)</span>
+          <select id="model-select"></select>
+        </label>
+        <button id="btn-load-model" class="btn primary" type="button">Carregar modelo</button>
+        <div id="model-progress" class="progress hidden">
+          <div class="progress-bar"><div id="progress-fill"></div></div>
+          <p id="progress-text"></p>
+        </div>
+        <p id="model-status" class="muted">Nenhum modelo carregado ainda.</p>
+      </section>
+
+      <section class="card">
+        <h2>2. Sua ideia</h2>
+        <textarea id="task-input" rows="6" placeholder="Ex: crie uma página de landing para uma padaria com formulário de pedido"></textarea>
+        <button id="btn-run" class="btn primary" type="button" disabled>🚀 Soltar o Swarm</button>
+        <button id="btn-stop" class="btn danger hidden" type="button">⏹ Parar</button>
+      </section>
+
+      <section class="card">
+        <h2>Agentes do Swarm</h2>
+        <ul id="agent-list" class="agent-list"></ul>
+        <p class="muted small">Cada agente recebe o contexto dos anteriores e passa o bastão pro próximo.</p>
+      </section>
+    </aside>
+
+    <section class="panel feed">
+      <div class="feed-head">
+        <h2>Timeline do Swarm</h2>
+        <div class="stats">
+          <span class="pill" id="stat-rounds">Rodadas: 0</span>
+          <span class="pill" id="stat-tokens">Tokens: 0</span>
+        </div>
+      </div>
+      <div id="timeline" class="timeline">
+        <div class="empty">Carregue um modelo, escreva sua ideia e solte o swarm 🐝</div>
+      </div>
+    </section>
+
+    <aside class="panel result">
+      <div class="feed-head">
+        <h2>Código final</h2>
+        <div class="btn-row">
+          <button id="btn-copy" class="btn ghost" type="button" disabled>Copiar</button>
+          <button id="btn-download" class="btn ghost" type="button" disabled>Baixar</button>
+        </div>
+      </div>
+      <pre id="code-output" class="code hidden"><code></code></pre>
+      <div id="code-empty" class="empty">O código entregue pelo agente Dev aparece aqui.</div>
+    </aside>
+  </main>
+
+  <dialog id="settings-dialog">
+    <div class="dialog-body">
+      <h2>Conectores opcionais</h2>
+      <p class="muted small">
+        O app funciona sozinho com o modelo no navegador. Se quiser misturar outras IAs
+        (Gemini, Groq, DeepSeek, OpenRouter…), cole aqui o endpoint delas. Chaves ficam
+        salvas só no seu navegador (localStorage) e vão direto pro provedor.
+      </p>
+      <label class="field">
+        <span>Endpoint compatível com OpenAI (base URL)</span>
+        <input id="cfg-baseurl" type="text" placeholder="https://api.groq.com/openai/v1" />
+      </label>
+      <label class="field">
+        <span>Modelo (ex: llama-3.3-70b-versatile, deepseek-chat…)</span>
+        <input id="cfg-model" type="text" placeholder="nome-do-modelo" />
+      </label>
+      <label class="field">
+        <span>API key do provedor (opcional)</span>
+        <input id="cfg-key" type="password" placeholder="sk-…" autocomplete="off" />
+      </label>
+      <div class="btn-row end">
+        <button id="cfg-cancel" class="btn ghost" type="button">Cancelar</button>
+        <button id="cfg-save" class="btn primary" type="button">Salvar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
