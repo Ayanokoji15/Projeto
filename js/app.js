@@ -45,12 +45,21 @@ function renderAgentList() {
   els.agentList.innerHTML = "";
   for (const agent of DEFAULT_AGENTS) {
     const li = document.createElement("li");
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    dot.style.background = agent.color;
-    const span = document.createElement("span");
-    span.textContent = `${agent.name}`;
-    li.append(dot, span);
+    const emoji = document.createElement("span");
+    emoji.className = "agent-emoji";
+    emoji.style.background = `${agent.color}22`;
+    emoji.style.border = `1px solid ${agent.color}55`;
+    emoji.textContent = agent.emoji ?? "🤖";
+    const info = document.createElement("div");
+    info.className = "agent-info";
+    const name = document.createElement("span");
+    name.className = "agent-name";
+    name.textContent = agent.name;
+    const role = document.createElement("span");
+    role.className = "agent-role";
+    role.textContent = agent.role ?? "";
+    info.append(name, role);
+    li.append(emoji, info);
     els.agentList.appendChild(li);
   }
 }
@@ -58,18 +67,19 @@ function renderAgentList() {
 function addEntry(agent, tag) {
   const entry = document.createElement("div");
   entry.className = "entry";
+  entry.style.setProperty("--agent-color", agent.color);
 
   const head = document.createElement("div");
   head.className = "entry-head";
-  const dot = document.createElement("span");
-  dot.className = "dot";
-  dot.style.background = agent.color;
+  const emoji = document.createElement("span");
+  emoji.className = "entry-emoji";
+  emoji.textContent = agent.emoji ?? "🤖";
   const name = document.createElement("span");
   name.textContent = agent.name;
   const roleTag = document.createElement("span");
   roleTag.className = "role-tag";
   roleTag.textContent = tag;
-  head.append(dot, name, roleTag);
+  head.append(emoji, name, roleTag);
 
   const body = document.createElement("div");
   body.className = "entry-body";
@@ -143,7 +153,7 @@ async function runSwarm() {
   if (cfg.baseUrl && cfg.model) {
     provider = new OpenAICompatProvider(cfg);
     addEntry(
-      { name: "Conector", color: "#38bdf8" },
+      { name: "Conector", color: "#38bdf8", emoji: "🔌" },
       "usando IA externa em vez do modelo local"
     );
   }
@@ -183,7 +193,7 @@ async function runSwarm() {
     }, { signal: state.controller.signal, maxRounds: 2 });
   } catch (err) {
     if (err.name !== "AbortError") {
-      const body = addEntry({ name: "Swarm", color: "#ef4444" }, "falhou");
+      const body = addEntry({ name: "Swarm", color: "#ef4444", emoji: "🐝" }, "falhou");
       body.textContent = `❌ ${err.message}`;
     }
   }
