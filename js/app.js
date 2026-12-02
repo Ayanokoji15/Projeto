@@ -113,6 +113,8 @@ function saveConfig(cfg) {
 async function loadModel() {
   const modelId = els.modelSelect.value;
   els.loadModel.disabled = true;
+  state.ready = false;
+  els.run.disabled = true;
   els.progress.classList.remove("hidden");
   els.modelStatus.textContent = "Baixando/carregando modelo…";
 
@@ -135,7 +137,21 @@ async function loadModel() {
 
 async function runSwarm() {
   const task = els.taskInput.value.trim();
-  if (!task || !state.ready || state.running) return;
+  if (!task || state.running) return;
+
+  const cfg = loadConfig();
+  const usingConnector = Boolean(cfg.baseUrl && cfg.model);
+
+  if (!state.ready && !usingConnector) {
+    els.timeline.innerHTML = "";
+    const body = addEntry(
+      { name: "Swarm", color: "#f59e0b", emoji: "🐝" },
+      "modelo não carregado"
+    );
+    body.textContent =
+      "Carrega um modelo primeiro: escolhe na lista e clica em ⚡ Carregar modelo. Quando a barra chegar em 100%, solta o Swarm! 🚀";
+    return;
+  }
 
   state.running = true;
   state.tokens = 0;
@@ -143,15 +159,13 @@ async function runSwarm() {
   state.controller = new AbortController();
   els.run.disabled = true;
   els.stop.classList.remove("hidden");
-  els.timeline.innerHTML = "";
   els.statRounds.textContent = "Rodadas: 0";
   els.statTokens.textContent = "Tokens: 0";
   els.statNota.classList.add("hidden");
 
-  const cfg = loadConfig();
   let provider = state.provider;
-  if (cfg.baseUrl && cfg.model) {
-    provider = new OpenAICompatProvider(cfg);
+  if (usingConnector) {
+    provider = new OpenAICompatProvider(cfg2);
     addEntry(
       { name: "Conector", color: "#38bdf8", emoji: "🔌" },
       "usando IA externa em vez do modelo local"

@@ -24,6 +24,11 @@ export class WebLLMProvider {
   }
 
   async chat(messages, onToken, signal) {
+    if (!this.engine) {
+      throw new Error(
+        "O modelo ainda não terminou de carregar. Espera a barra do ⚡ Carregar modelo chegar em 100% antes de soltar o Swarm."
+      );
+    }
     const chunks = await this.engine.chat.completions.create({
       messages,
       stream: true,
